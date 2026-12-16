@@ -1,0 +1,107 @@
+# Rapture COBRA for Linux
+
+Battery indicator and settings tool for the **Rapture COBRA** wireless gaming mouse
+(sold by Alza) on Linux. The official configuration software exists only for Windows.
+
+> **Unofficial.** This project has no connection to, and no endorsement from, Alza
+> or the makers of the Rapture COBRA. It was written by studying how the Windows
+> app talks to the mouse. Use at your own risk.
+
+## Features
+
+- **Battery level in the top bar:** an icon plus a percentage, updated every few seconds
+  - Shows when the mouse is charging over the cable, asleep, or the receiver is unplugged
+  - Sends one desktop notification when the battery drops to 20 %
+- **Lighting:** Off, Static, Breathing, Neon, Cycle breathing, Wave, Marquee, with colour, brightness and speed
+- **Polling rate:** 125 / 250 / 500 / 1000 Hz
+- **Help window** that explains every setting
+- **`cobra-ctl` command-line tool** for scripts
+
+## Supported hardware
+
+| Device | USB ID | Status |
+|---|---|---|
+| Rapture COBRA wireless receiver | `1d57:fa60` | ✅ Tested |
+| Rapture COBRA on USB cable | other | ⚠️ Battery only; settings not supported yet |
+| Rapture COBRA Stealth | unknown | ❓ Untested; may use different hardware |
+
+Check which receiver you have with `lsusb | grep -i 1d57`.
+
+## Requirements
+
+You need Python 3, GTK 3, AppIndicator bindings, and a desktop that shows tray icons.
+
+| Distro | Packages |
+|---|---|
+| Fedora | `python3-gobject gtk3 libappindicator-gtk3 libnotify gnome-shell-extension-appindicator` |
+| Debian / Ubuntu | `python3-gi gir1.2-gtk-3.0 gir1.2-ayatanaappindicator3-0.1 libnotify-bin gnome-shell-extension-appindicator` |
+| Arch | `python-gobject gtk3 libappindicator-gtk3 libnotify gnome-shell-extension-appindicator` |
+
+On **GNOME**, the *AppIndicator and KStatusNotifierItem Support* extension must be enabled.
+Run `gnome-extensions enable appindicatorsupport@rgcjonas.gmail.com`, then log out and back in.
+KDE Plasma shows tray icons without any extension.
+
+It was tested on Fedora 45 with GNOME 51 (Wayland). The other rows are the expected package names, but they haven't been tested.
+
+## Install
+
+```bash
+git clone https://github.com/lkucko/rapture-cobra-linux.git
+cd rapture-cobra-linux
+./install.sh
+```
+
+The installer:
+
+1. Adds the udev rule `/etc/udev/rules.d/70-rapture-cobra.rules`, if it's missing, so your user can access the receiver. It asks for sudo once.
+2. Copies the scripts to `~/.local/share/cobra-battery/` and links `cobra-battery` and `cobra-ctl` into `~/.local/bin/`.
+3. Starts the indicator and sets it to launch at every login.
+
+## Usage
+
+Click the battery icon in the top bar to change lighting and polling rate. Choose **Help…** for an explanation of each setting.
+
+From a terminal:
+
+```bash
+cobra-battery --once                              # print the battery level, e.g. "90%"
+cobra-ctl light static --color 00ff00 --brightness 8
+cobra-ctl light breathing --color ff8800 --speed 3
+cobra-ctl light wave --speed 6 --direction left
+cobra-ctl light off
+cobra-ctl rate 500
+cobra-ctl show                                    # last applied settings
+```
+
+**For the longest battery life:** set lighting to Off and polling rate to 125 or 250 Hz.
+
+## Good to know
+
+- **The mouse can't report its settings back.** The menu shows the last settings applied from Linux, saved in `~/.config/cobra-battery/settings.json`.
+- **A change takes about 2.5 seconds.** Every setting is written to all 5 of the mouse's onboard profiles, and the mouse needs a pause between messages.
+- **Applying a setting switches the mouse to profile 1.**
+- **Brightness only affects Static.** The animated modes always run at full brightness, as they do in the Windows app.
+
+## Uninstall
+
+```bash
+./uninstall.sh          # remove the app and its autostart entry
+./uninstall.sh --udev   # also remove the udev rule (asks for sudo)
+```
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| No icon in the top bar | Enable the AppIndicator GNOME extension (see Requirements) and log in again. |
+| "dongle found but not readable" | The udev rule is missing; run `./install.sh` again. Then unplug the receiver and plug it back in. |
+| Battery shows "asleep" | The mouse sleeps after a few idle minutes. Move it to wake it up. |
+| Settings don't change | Use the wireless receiver; settings over the USB cable aren't supported yet. |
+
+## How it works
+
+See [PROTOCOL.md](PROTOCOL.md) for the HID report formats. They were worked out by studying the Windows configuration app. None of the vendor's code or files are included in this project.
+
+## License
+
+[MIT](LICENSE)

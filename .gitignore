@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+
+# Never commit the vendor's Windows software or anything unpacked from it
+*.exe
+*.dll
+*.data

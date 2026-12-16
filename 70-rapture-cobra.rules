@@ -1,0 +1,2 @@
+# Rapture COBRA wireless mouse dongle (1d57:fa60): let the logged-in user read battery via hidraw
+KERNEL=="hidraw*", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa60", TAG+="uaccess"
