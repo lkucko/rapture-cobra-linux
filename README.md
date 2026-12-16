@@ -11,9 +11,9 @@ Battery indicator and settings tool for the **Rapture COBRA** wireless gaming mo
 
 ## Screenshots
 
-| Settings | Help |
-|---|---|
-| <img src="docs/screenshots/settings.png" alt="Settings window" width="360"> | <img src="docs/screenshots/help.png" alt="Help window" width="360"> |
+| Tray menu | Settings | Help |
+|---|---|---|
+| <img src="docs/screenshots/tray-menu.png" alt="Tray icon menu" width="240"> | <img src="docs/screenshots/settings.png" alt="Settings window" width="300"> | <img src="docs/screenshots/help.png" alt="Help window" width="300"> |
 
 ## Features
 
