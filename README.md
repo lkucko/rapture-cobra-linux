@@ -11,9 +11,11 @@ Battery indicator and settings tool for the **Rapture COBRA** wireless gaming mo
 
 - **Battery level in the top bar:** an icon plus a percentage, updated every few seconds
   - Shows when the mouse is charging over the cable, asleep, or the receiver is unplugged
-  - Sends one desktop notification when the battery drops to 20 %
+  - Sends one desktop notification when the battery runs low (20 % by default; adjustable in Settings)
 - **Lighting:** Off, Static, Breathing, Neon, Cycle breathing, Wave, Marquee, with colour, brightness and speed
 - **Polling rate:** 125 / 250 / 500 / 1000 Hz
+- **App icon** ("COBRA Mouse") in your app grid. It starts the tray, or opens Settings if it's already running.
+- **Settings window:** start at login, show/hide the percentage, low-battery warning on/off and its level
 - **Help window** that explains every setting
 - **`cobra-ctl` command-line tool** for scripts
 
@@ -55,11 +57,22 @@ The installer:
 
 1. Adds the udev rule `/etc/udev/rules.d/70-rapture-cobra.rules`, if it's missing, so your user can access the receiver. It asks for sudo once.
 2. Copies the scripts to `~/.local/share/cobra-battery/` and links `cobra-battery` and `cobra-ctl` into `~/.local/bin/`.
-3. Starts the indicator and sets it to launch at every login.
+3. Adds a "COBRA Mouse" app icon and a login autostart entry (you can turn autostart off in Settings).
+4. Starts the indicator.
 
 ## Usage
 
-Click the battery icon in the top bar to change lighting and polling rate. Choose **Help…** for an explanation of each setting.
+Click the battery icon in the top bar to change lighting and polling rate. The menu also has **Settings…**, **Help…**, **Restart** and **Quit**.
+
+Open **COBRA Mouse** from your apps (or choose **Settings…**) for app preferences:
+
+| Option | Default |
+|---|---|
+| Start automatically when I log in | On |
+| Show the battery percentage next to the icon | On |
+| Show a notification when the battery is low | On, at 20 % (choose 10–40 %) |
+
+Preferences are saved in `~/.config/cobra-battery/preferences.json`.
 
 From a terminal:
 
@@ -101,6 +114,24 @@ cobra-ctl show                                    # last applied settings
 ## How it works
 
 See [PROTOCOL.md](PROTOCOL.md) for the HID report formats. They were worked out by studying the Windows configuration app. None of the vendor's code or files are included in this project.
+
+| File | Purpose |
+|---|---|
+| `cobra_protocol.py` | Settings types, report encoding, battery parsing (no I/O) |
+| `cobra_device.py` | Finding the receiver and sending and reading reports |
+| `cobra_settings.py` | Saved settings; apply-then-save |
+| `cobra_ctl.py` | `cobra-ctl` command line |
+| `cobra_battery.py` | `cobra-battery` entry point (`--once`, or start the tray) |
+| `cobra_tray.py` | Top-bar battery indicator and its menu |
+| `cobra_settings_menu.py` | Tray settings submenus, Help window, notifications |
+| `cobra_app.py` | The application: one running copy, tray, Settings window |
+| `cobra_settings_window.py` | Settings window |
+| `cobra_preferences.py` | App preferences (autostart, label, low-battery warning) |
+| `cobra_desktop.py` | App launcher, icon and autostart entry |
+| `cobra-battery.svg` | App icon |
+| `common.sh` | Paths shared by `install.sh` and `uninstall.sh` |
+
+Lighting modes and polling rates are defined once, in `cobra_protocol.py`. The menu, the Help window and the command line are all built from those definitions.
 
 ## License
 

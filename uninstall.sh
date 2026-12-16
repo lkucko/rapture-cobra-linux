@@ -1,35 +1,47 @@
 #!/usr/bin/env bash
-# Remove the COBRA mouse battery indicator installed by install.sh.
-# Pass --udev to also remove the udev permission rule (asks for your sudo password).
+# Remove the COBRA mouse tray indicator and cobra-ctl installed by install.sh.
 set -uo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+source "$here/common.sh"
 
-bin="$HOME/.local/bin/cobra-battery"
-ctl="$HOME/.local/bin/cobra-ctl"
-share="$HOME/.local/share/cobra-battery"
-autostart="$HOME/.config/autostart/cobra-battery.desktop"
-rule="/etc/udev/rules.d/70-rapture-cobra.rules"
+usage() {
+    echo "Usage: $0 [--udev]"
+    echo "  --udev   also remove $UDEV_RULE (asks for sudo)"
+}
 
-if pkill -f '^python3 .*cobra[-_]battery' 2>/dev/null; then
+remove_udev_rule=false
+case "$#:${1:-}" in
+    0:) ;;
+    1:--udev) remove_udev_rule=true ;;
+    1:-h | 1:--help) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+esac
+
+if stop_indicator; then
     echo "Stopped the running indicator."
 fi
 
-for f in "$bin" "$ctl" "$autostart" "$share"; do
-    if [ -e "$f" ] || [ -L "$f" ]; then
-        rm -rf "$f" && echo "Removed $f"
+if [ -f "$SHARE_DIR/cobra_desktop.py" ]; then
+    python3 "$SHARE_DIR/cobra_desktop.py" remove && echo "Removed the app launcher, icon and autostart entry"
+fi
+
+for path in "$TRAY_BIN" "$CTL_BIN" "$AUTOSTART_FILE" "$SHARE_DIR"; do
+    if [ -e "$path" ] || [ -L "$path" ]; then
+        rm -rf "$path" && echo "Removed $path"
     fi
 done
 
-if [ "${1:-}" = "--udev" ]; then
-    if [ -e "$rule" ]; then
-        sudo rm -f "$rule" \
+if $remove_udev_rule; then
+    if [ -e "$UDEV_RULE" ]; then
+        sudo rm -f "$UDEV_RULE" \
             && sudo udevadm control --reload \
             && sudo udevadm trigger --subsystem-match=hidraw \
-            && echo "Removed $rule"
+            && echo "Removed $UDEV_RULE"
     else
-        echo "No udev rule at $rule"
+        echo "No udev rule at $UDEV_RULE"
     fi
-elif [ -e "$rule" ]; then
-    echo "Kept $rule (run with --udev to remove it too)."
+elif [ -e "$UDEV_RULE" ]; then
+    echo "Kept $UDEV_RULE (run with --udev to remove it too)."
 fi
 
-echo "Uninstalled. Saved light/polling settings are kept in ~/.config/cobra-battery/."
+echo "Uninstalled. Your saved settings and preferences are kept in ~/.config/cobra-battery/."

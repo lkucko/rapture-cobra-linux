@@ -23,13 +23,13 @@ feature reports `0x04`–`0x2e` (usage page `0x0b`).
 The mouse sends this report on its own about every 3 seconds while it's awake:
 
 ```
-03 01 40 <mode> <level>
+03 ?? 40 <mode> <level>
 ```
 
 | Byte | Meaning |
 |---|---|
 | `03` | Report ID |
-| `01` | Constant |
+| ?? | Unknown; seen as both `01` and `00`. The vendor app ignores it. |
 | `40` | Message type: battery status |
 | mode | `01` = wireless, `00` = USB cable (charging) |
 | level | 1–10; the vendor app shows `level × 10` % |
