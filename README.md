@@ -1,3 +1,5 @@
+<img src="cobra-battery.svg" alt="" width="96" align="right">
+
 # Rapture COBRA for Linux
 
 Battery indicator and settings tool for the **Rapture COBRA** wireless gaming mouse
@@ -6,6 +8,12 @@ Battery indicator and settings tool for the **Rapture COBRA** wireless gaming mo
 > **Unofficial.** This project has no connection to, and no endorsement from, Alza
 > or the makers of the Rapture COBRA. It was written by studying how the Windows
 > app talks to the mouse. Use at your own risk.
+
+## Screenshots
+
+| Settings | Help |
+|---|---|
+| <img src="docs/screenshots/settings.png" alt="Settings window" width="360"> | <img src="docs/screenshots/help.png" alt="Help window" width="360"> |
 
 ## Features
 
